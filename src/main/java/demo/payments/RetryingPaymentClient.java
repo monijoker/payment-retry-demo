@@ -1,6 +1,7 @@
 package demo.payments;
 
 import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Calls the gateway and retries transient failures with exponential backoff.
@@ -39,9 +40,14 @@ public class RetryingPaymentClient {
         throw last;
     }
 
+    /**
+     * Delay before the next attempt: base * 2^(attempt-1), capped at maxDelay,
+     * with full jitter so that clients don't retry in lockstep.
+     */
     long backoff(int attempt) {
-        long delay = baseDelay.toMillis() << attempt;
-        return Math.min(delay, maxDelay.toMillis());
+        int exp = Math.min(attempt - 1, 20); // large shifts overflow
+        long delay = Math.min(baseDelay.toMillis() * (1L << exp), maxDelay.toMillis());
+        return ThreadLocalRandom.current().nextLong(delay + 1);
     }
 
     private static void sleep(long millis) {
