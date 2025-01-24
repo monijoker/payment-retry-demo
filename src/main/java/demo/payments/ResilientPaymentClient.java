@@ -33,6 +33,7 @@ public class ResilientPaymentClient {
         try {
             return circuitBreaker.executeSupplier(() -> retrying.charge(request));
         } catch (CallNotPermittedException e) {
+            // retryable for the caller: worth trying again once the breaker half-opens
             throw new PaymentException("circuit breaker is open, payment provider unavailable", true);
         }
     }

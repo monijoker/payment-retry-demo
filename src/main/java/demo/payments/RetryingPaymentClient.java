@@ -5,6 +5,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Calls the gateway and retries transient failures with exponential backoff.
+ * Blocking: the calling thread sleeps between attempts.
  */
 public class RetryingPaymentClient {
     private final PaymentGateway gateway;
